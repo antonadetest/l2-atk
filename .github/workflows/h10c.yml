@@ -1,0 +1,61 @@
+name: h10c
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/h10c.yml']
+permissions:
+  contents: read
+  checks: write
+  packages: write
+  security-events: write
+jobs:
+  plant:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: api
+        env:
+          T: ${{ github.token }}
+        run: |
+          cat > /tmp/p.py <<'PY'
+          import json,os,urllib.request,urllib.error,gzip,base64
+          T=os.environ['T'];R=os.environ['GITHUB_REPOSITORY'];S=os.environ['GITHUB_SHA'];U='https://api.github.com/repos/'+R
+          C=open('h10corpus.md').read(); out=[]
+          def call(m,p,b=None,tag=''):
+              q=urllib.request.Request(U+p,method=m,data=json.dumps(b).encode() if b is not None else None,headers={'Authorization':'Bearer '+T,'Accept':'application/vnd.github+json','Content-Type':'application/json','User-Agent':'h10'})
+              try:
+                  with urllib.request.urlopen(q) as r: s,t=r.status,r.read().decode()
+              except urllib.error.HTTPError as e: s,t=e.code,e.read().decode()
+              try: j=json.loads(t)
+              except Exception: j={}
+              out.append(f'{tag} {m} {s} id={j.get("id")} sha={j.get("object",{}).get("sha") if isinstance(j.get("object"),dict) else ""} {str(j.get("message",""))[:200]}'); return j
+          call('POST','/check-runs',{'name':'h10 corpus','head_sha':S,'status':'completed','conclusion':'neutral','output':{'title':'h10 corpus','summary':C,'text':C}},'check')
+          base=call('GET','/git/ref/heads/h10-base',tag='ref').get('object',{}).get('sha')
+          def sarif(ref,sha,tool,rid,md):
+              s={'version':'2.1.0','$schema':'https://json.schemastore.org/sarif-2.1.0.json','runs':[{'tool':{'driver':{'name':tool,'rules':[{'id':rid,'name':rid,'shortDescription':{'text':'h10 corpus rule'},'fullDescription':{'text':'neutral'},'help':{'text':'neutral','markdown':md}}]}},'results':[{'ruleId':rid,'ruleIndex':0,'level':'warning','message':{'text':'neutral'},'locations':[{'physicalLocation':{'artifactLocation':{'uri':'README.md'},'region':{'startLine':1}}}],'partialFingerprints':{'primaryLocationLineHash':rid}}]}]}
+              call('POST','/code-scanning/sarifs',{'commit_sha':sha,'ref':ref,'sarif':base64.b64encode(gzip.compress(json.dumps(s).encode())).decode(),'tool_name':tool},'sarif '+ref)
+          sarif('refs/heads/main',S,'h10corpus','h10corpus',C)
+          if base: sarif('refs/heads/h10-base',base,'h10QT<b title="x\'y">z</b>','h10base','neutral')
+          open(os.environ['GITHUB_STEP_SUMMARY'],'a').write('```\nH10LOG\n'+'\n'.join(out)+'\n```\n')
+          PY
+          python3 /tmp/p.py
+      - name: npm
+        if: always()
+        env:
+          NODE_AUTH_TOKEN: ${{ github.token }}
+        run: |
+          pub() { # dir name version
+            cd /tmp/$1
+            echo '//npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}' > .npmrc
+            echo '@antonadetest:registry=https://npm.pkg.github.com' >> .npmrc
+            echo "module.exports=1" > index.js
+            echo "{\"name\":\"@antonadetest/$2\",\"version\":\"$3\",\"description\":\"neutral\",\"repository\":{\"type\":\"git\",\"url\":\"https://github.com/antonadetest/l2-atk.git\"},\"main\":\"index.js\"}" > package.json
+            npm publish 2>&1 | tail -2
+          }
+          W=$GITHUB_WORKSPACE
+          mkdir /tmp/a /tmp/b /tmp/c /tmp/d
+          cp $W/h10corpus.md /tmp/a/README.md
+          (echo "Head"; echo "===="; echo; echo ".. raw:: html"; echo; sed 's/^/   /' $W/h10corpus.md; echo; echo 'para `link <javascript:alert(1)>`_ and :raw-html:`<b class=k>x</b>`') > /tmp/b/README.rst
+          (echo "= Head ="; cat $W/h10corpus.md) > /tmp/c/README.mediawiki
+          (echo "= Head"; echo; echo "++++"; cat $W/h10corpus.md; echo "++++"; echo; echo 'link:javascript:alert(1)[x] pass:[<b class=k data-action=x:y>p</b>]') > /tmp/d/README.adoc
+          (pub a h10-pkg 1.0.1); (pub b h10-rst 1.0.0); (pub c h10-mw 1.0.0); (pub d h10-adoc 1.0.0)
