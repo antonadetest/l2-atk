@@ -1,0 +1,22 @@
+name: k1bits
+on:
+  push:
+    branches: [main]
+    paths: ["k1/**", ".github/workflows/k1bits.yml"]
+permissions:
+  contents: write
+jobs:
+  bits:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - run: |
+          if ! gh release view k1-bits >/dev/null 2>&1; then
+            mkdir b; for i in $(seq -w 0 31); do echo "$i" > b/b$i; done
+            gh release create k1-bits b/* --title "Small files" --notes "Numbered files"
+          fi
+          sleep 5
+          c=$(gh api "repos/$GH_REPO/releases/tags/k1-bits" --jq '[.assets[]|{n:.name,c:.download_count}]|sort_by(.n)|map(.c|tostring)|join(",")')
+          echo "::notice title=counts::$c"
