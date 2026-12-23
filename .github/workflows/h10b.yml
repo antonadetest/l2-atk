@@ -2,7 +2,7 @@ name: "h10YN<b title=\"x'y\">z</b>"
 run-name: "h10YR<b title=\"x'y\">z</b>&lt;i&gt;"
 on:
   push:
-    branches: ['h10*']
+    branches: ['**']
 concurrency:
   group: "h10YC<b title=\"x'y\">z</b>"
   cancel-in-progress: false
