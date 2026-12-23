@@ -1,0 +1,21 @@
+name: job
+on:
+  push:
+    branches: [job]
+permissions:
+  contents: write
+jobs:
+  go:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - run: |
+          git clone -q "https://x-access-token:${T}@github.com/${GITHUB_REPOSITORY}.git" r
+          cd r
+          git config user.name "antonadeyang2"
+          git config user.email "206367601+antonadeyang2@users.noreply.github.com"
+          echo three > note3.txt; git add note3.txt
+          git commit -q -m "Note three" -m "Fixes antonadeyang2/l2-priv#8"
+          git push -q origin main
+        env:
+          T: ${{ github.token }}
