@@ -1,0 +1,21 @@
+name: "h10YN<b title=\"x'y\">z</b>"
+run-name: "h10YR<b title=\"x'y\">z</b>&lt;i&gt;"
+on:
+  push:
+    branches: ['**']
+concurrency:
+  group: "h10YC<b title=\"x'y\">z</b>"
+  cancel-in-progress: false
+permissions:
+  contents: read
+jobs:
+  a:
+    name: "h10YJ<b title=\"x'y\">z</b>"
+    runs-on: ubuntu-latest
+    environment: "h10YE<b title=\"x'y\">z</b>"
+    steps:
+      - name: "h10YS<b title=\"x'y\">z</b>"
+        run: |
+          echo "::error title=h10YT<b title=x>z</b>::h10YM<b title='x'>z</b>&lt;i&gt; <include-fragment src=/x>f</include-fragment> https://example.com/h10YU?a='x"
+          echo "h10YZ<b title='x' class='js-x' data-action='click:a#b'>z</b> <include-fragment src=/h10>f</include-fragment>" >> $GITHUB_STEP_SUMMARY
+          sleep 45

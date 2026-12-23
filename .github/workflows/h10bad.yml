@@ -1,0 +1,12 @@
+name: "h10ZN<b title=\"x'y\">z</b>"
+on:
+  push:
+    branches: ['h10*']
+"h10ZK<b title=\"x'y\">z</b>": 1
+jobs:
+  a:
+    runs-on: ubuntu-latest
+    "h10ZJ<b title=\"x'y\">z</b>": 2
+    needs: "h10ZD<b title=\"x'y\">z</b>"
+    steps:
+      - run: echo neutral ${{ h10ZE<b> }}
