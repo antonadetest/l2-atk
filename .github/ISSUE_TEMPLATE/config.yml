@@ -1,0 +1,11 @@
+blank_issues_enabled: true
+contact_links:
+  - name: "h10TA<b title=\"x'y\">z</b>&lt;i&gt;"
+    url: "https://example.com/h10TU?a=\"x='y<b>"
+    about: "h10TB<b title=\"x'y\">z</b>&lt;i&gt;"
+  - name: h10TC
+    url: "javascript:alert(1)//h10TJ"
+    about: "h10TD js"
+  - name: h10TE
+    url: "/logout?h10TR"
+    about: "h10TF rel"
